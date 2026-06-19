@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gibran Store | Premium Gadgets</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+body { background-color: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.app-container { width: 100%; max-width: 480px; height: 100vh; max-height: 850px; background: #1e293b; position: relative; overflow: hidden; box-shadow: 0 0 50px rgba(0,0,0,0.5); display: flex; flex-direction: column; }
+.screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.6s ease; opacity: 0; transform: translateY(50px); pointer-events: none; z-index: 1; }
+.screen.active { opacity: 1; transform: translateY(0); pointer-events: auto; z-index: 10; }
+.welcome-screen { align-items: center; justify-content: center; background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%); text-align: center; padding: 30px; }
+.welcome-title { font-size: 3rem; font-weight: 800; line-height: 1.1; margin-bottom: 20px; color: #ffffff; text-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+.btn-enter { background: #ffffff; color: #3b82f6; border: none; padding: 18px 40px; border-radius: 30px; font-size: 1.2rem; font-weight: 700; cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.1); transition: all 0.3s ease; }
+.btn-enter:hover { transform: scale(1.05); box-shadow: 0 15px 25px rgba(0,0,0,0.2); }
+.store-header { background: #0f172a; padding: 25px 20px; border-bottom: 1px solid #334155; }
+.store-header h2 { font-size: 1.5rem; font-weight: 800; color: #38bdf8; }
+.wallet { background: linear-gradient(90deg, #10b981 0%, #059669 100%); padding: 15px 20px; border-radius: 16px; margin-top: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3); }
+.wallet-text { font-size: 0.9rem; font-weight: 500; opacity: 0.9; }
+.wallet-amount { font-size: 1.4rem; font-weight: 800; }
+.product-list { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 15px; }
+.product-card { background: #334155; border-radius: 16px; padding: 15px; display: flex; align-items: center; gap: 15px; border: 1px solid #475569; transition: transform 0.2s; }
+.product-card:hover { transform: translateY(-3px); border-color: #38bdf8; }
+.product-img { width: 70px; height: 70px; background: #1e293b; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.product-info { flex: 1; }
+.product-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+.product-price { color: #94a3b8; font-weight: 500; font-size: 0.95rem; margin-bottom: 8px; }
+.btn-buy { background: #38bdf8; color: #0f172a; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+.btn-buy:hover { background: #0ea5e9; }
+.modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(5px); z-index: 50; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.modal-overlay.show { opacity: 1; pointer-events: auto; }
+.modal-content { background: #1e293b; width: 85%; padding: 30px 20px; border-radius: 24px; text-align: center; border: 1px solid #334155; transform: scale(0.9); transition: transform 0.3s; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+.show .modal-content { transform: scale(1); }
+.modal-icon { font-size: 3.5rem; margin-bottom: 15px; }
+.modal-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
+.modal-desc { color: #94a3b8; font-size: 0.95rem; margin-bottom: 20px; line-height: 1.5; }
+.btn-close { background: #475569; color: white; border: none; padding: 12px 30px; border-radius: 12px; font-weight: 700; cursor: pointer; width: 100%; font-size: 1rem; }
+.task-output { background: #0f172a; padding: 15px; border-radius: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #10b981; margin: 15px 0; text-align: left; border: 1px solid #1e293b; word-break: break-all; }
+.loader { display: none; width: 40px; height: 40px; border: 4px solid #334155; border-top-color: #38bdf8; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="screen welcome-screen active" id="screenWelcome">
+        <h1 class="welcome-title">Welcome to<br>Gibran Store</h1>
+        <button class="btn-enter" id="btnEnter">Masuk ke Toko</button>
+    </div>
+
+    <div class="screen" id="screenStore">
+        <div class="store-header">
+            <h2>Gibran Store</h2>
+            <div class="wallet">
+                <div>
+                    <div class="wallet-text">Saldo Anda</div>
+                    <div class="wallet-amount" id="balanceDisplay">Rp 10.000.000</div>
+                </div>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+            </div>
+        </div>
+
+        <div class="product-list">
+            <div class="product-card">
+                <div class="product-img">📱</div>
+                <div class="product-info">
+                    <div class="product-name">iPhone 15 Pro Max</div>
+                    <div class="product-price">Rp 25.000.000</div>
+                    <button class="btn-buy" onclick="processPayment(25000000)">Beli Sekarang</button>
+                </div>
+            </div>
+            
+            <div class="product-card">
+                <div class="product-img">📱</div>
+                <div class="product-info">
+                    <div class="product-name">Samsung Galaxy S24</div>
+                    <div class="product-price">Rp 15.000.000</div>
+                    <button class="btn-buy" onclick="processPayment(15000000)">Beli Sekarang</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-img">📱</div>
+                <div class="product-info">
+                    <div class="product-name">Poco F5 Pro</div>
+                    <div class="product-price">Rp 5.500.000</div>
+                    <button class="btn-buy" onclick="processPayment(55000000)">Beli Sekarang</button>
+                </div>
+            </div>
+            
+            <div class="product-card">
+                <div class="product-img">🎧</div>
+                <div class="product-info">
+                    <div class="product-name">AirPods Pro Gen 2</div>
+                    <div class="product-price">Rp 3.500.000</div>
+                    <button class="btn-buy" onclick="processPayment(3500000)">Beli Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <div class="loader" id="modalLoader"></div>
+            <div id="modalBody">
+                <div class="modal-icon" id="modalIcon"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-desc" id="modalDesc"></div>
+                <div id="taskOutputContainer" style="display:none;">
+                    <p style="font-size: 0.8rem; color: #94a3b8; text-align: left;">Async/Await Array Output:</p>
+                    <div class="task-output" id="taskOutput"></div>
+                </div>
+                <button class="btn-close" id="btnClose">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentBalance = 10000000;
+const balanceDisplay = document.getElementById('balanceDisplay');
+const screenWelcome = document.getElementById('screenWelcome');
+const screenStore = document.getElementById('screenStore');
+const btnEnter = document.getElementById('btnEnter');
+const modal = document.getElementById('modal');
+const modalLoader = document.getElementById('modalLoader');
+const modalBody = document.getElementById('modalBody');
+const modalIcon = document.getElementById('modalIcon');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+const btnClose = document.getElementById('btnClose');
+const taskOutputContainer = document.getElementById('taskOutputContainer');
+const taskOutput = document.getElementById('taskOutput');
+
+btnEnter.addEventListener('click', () => {
+    screenWelcome.classList.remove('active');
+    setTimeout(() => {
+        screenStore.classList.add('active');
+    }, 300);
+});
+
+function formatRupiah(amount) {
+    return 'Rp ' + amount.toLocaleString('id-ID');
+}
+
+const firstPromise = () => new Promise((resolve) => {
+    setTimeout(() => resolve('Welcome everyone'), 1000);
+});
+
+const secondPromise = () => new Promise((resolve) => {
+    setTimeout(() => resolve('to JayJay lesson'), 3000);
+});
+
+const thirdPromise = () => new Promise((resolve) => {
+    setTimeout(() => resolve('for Async/Await'), 2000);
+});
+
+const promises = [firstPromise, secondPromise, thirdPromise];
+
+async function promiseExample(promisesArray) {
+    const res1 = await promisesArray[0]();
+    const res2 = await promisesArray[1]();
+    const res3 = await promisesArray[2]();
+    return [res1, res2, res3];
+}
+
+async function processPayment(price) {
+    modal.classList.add('show');
+    modalBody.style.display = 'none';
+    modalLoader.style.display = 'block';
+    taskOutputContainer.style.display = 'none';
+
+    setTimeout(async () => {
+        modalLoader.style.display = 'none';
+        modalBody.style.display = 'block';
+
+        if (currentBalance < price) {
+            modalIcon.textContent = '❌';
+            modalTitle.textContent = 'Transaksi Gagal';
+            modalTitle.style.color = '#ef4444';
+            modalDesc.textContent = 'Saldo Anda tidak mencukupi untuk membeli produk ini.';
+        } else {
+            currentBalance -= price;
+            balanceDisplay.textContent = formatRupiah(currentBalance);
+            
+            modalIcon.textContent = '✅';
+            modalTitle.textContent = 'Pembayaran Sukses';
+            modalTitle.style.color = '#10b981';
+            modalDesc.textContent = 'Terima kasih telah berbelanja. Berikut tiket kelas bonus Anda yang di-generate menggunakan Async/Await:';
+            
+            taskOutputContainer.style.display = 'block';
+            taskOutput.textContent = 'Executing promises...';
+            
+            const resultList = await promiseExample(promises);
+            taskOutput.textContent = JSON.stringify(resultList);
+        }
+    }, 800);
+}
+
+btnClose.addEventListener('click', () => {
+    modal.classList.remove('show');
+});
+</script>
+
+</body>
+</html>
